@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="es">
 <head>
   <meta charset="UTF-8">
@@ -11,29 +11,29 @@
   <main class="contenedor">
     <section class="presentacion" aria-label="Informacion del laboratorio">
       <div>
-        <h1 id="tituloPrincipal">Página de películas</h1>
+        <h1 id="tituloPrincipal">PÃ¡gina de pelÃ­culas</h1>
       </div>
     </section>
 
     <section class="panel-estado" aria-label="Estado de la galeria">
       <div>
-        <p id="favoritosLabel" class="panel-estado__label">Favoritos de la sesión</p>
+        <p id="favoritosLabel" class="panel-estado__label">Favoritos de la sesiÃ³n</p>
         <p class="panel-estado__valor">
           <span id="totalFavoritos">0</span>
-          <span id="favoritosTexto">películas marcadas</span>
+          <span id="favoritosTexto">pelÃ­culas marcadas</span>
         </p>
       </div>
       <a id="botonVerFavoritos" class="boton-seccion" href="#seccionFavoritos">
         Ver favoritas
       </a>
       <p id="mensajeEstado" class="panel-estado__mensaje" aria-live="polite">
-        Preparando catálogo...
+        Preparando catÃ¡logo...
       </p>
     </section>
 
     <section class="controles" aria-label="Controles de busqueda e idioma">
       <label id="buscadorLabel" class="controles__label" for="buscadorPeliculas">
-        Buscar película
+        Buscar pelÃ­cula
       </label>
       <div class="controles__fila">
         <div class="buscador">
@@ -41,9 +41,9 @@
             id="buscadorPeliculas"
             type="search"
             autocomplete="off"
-            placeholder="Escribe título, género o director"
+            placeholder="Escribe tÃ­tulo, gÃ©nero o director"
           >
-          <button id="limpiarBusqueda" class="buscador__limpiar" type="button" aria-label="Limpiar búsqueda">
+          <button id="limpiarBusqueda" class="buscador__limpiar" type="button" aria-label="Limpiar bÃºsqueda">
             &times;
           </button>
         </div>
@@ -60,7 +60,7 @@
 
     <section id="spinnerCarga" class="spinner-contenedor" aria-label="Cargando peliculas">
       <div class="spinner" aria-hidden="true"></div>
-      <p id="spinnerTexto">Cargando películas desde el servidor simulado...</p>
+      <p id="spinnerTexto">Cargando pelÃ­culas desde el servidor simulado...</p>
     </section>
 
     <section
@@ -72,7 +72,7 @@
     <section id="seccionFavoritos" class="seccion-favoritos" aria-label="Peliculas favoritas">
       <div class="seccion-favoritos__encabezado">
         <p id="favoritosSeccionEtiqueta" class="presentacion__etiqueta">Favoritas</p>
-        <h2 id="favoritosTitulo">Películas favoritas</h2>
+        <h2 id="favoritosTitulo">PelÃ­culas favoritas</h2>
       </div>
       <section
         id="galeriaFavoritos"
@@ -92,6 +92,6 @@
     </article>
   </section>
 
-  <script src="js/app.js" defer></script>
+  <script type="module" src="js/app.js"></script>
 </body>
 </html>

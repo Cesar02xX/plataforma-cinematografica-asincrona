@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Laboratorio 2 | Ecosistema Cinematografico</title>
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+  <main class="contenedor">
+    <section class="presentacion" aria-label="Informacion del laboratorio">
+      <div>
+        <h1 id="tituloPrincipal">Página de películas</h1>
+      </div>
+    </section>
+
+    <section class="panel-estado" aria-label="Estado de la galeria">
+      <div>
+        <p id="favoritosLabel" class="panel-estado__label">Favoritos de la sesión</p>
+        <p class="panel-estado__valor">
+          <span id="totalFavoritos">0</span>
+          <span id="favoritosTexto">películas marcadas</span>
+        </p>
+      </div>
+      <a id="botonVerFavoritos" class="boton-seccion" href="#seccionFavoritos">
+        Ver favoritas
+      </a>
+      <p id="mensajeEstado" class="panel-estado__mensaje" aria-live="polite">
+        Preparando catálogo...
+      </p>
+    </section>
+
+    <section class="controles" aria-label="Controles de busqueda e idioma">
+      <label id="buscadorLabel" class="controles__label" for="buscadorPeliculas">
+        Buscar película
+      </label>
+      <div class="controles__fila">
+        <div class="buscador">
+          <input
+            id="buscadorPeliculas"
+            type="search"
+            autocomplete="off"
+            placeholder="Escribe título, género o director"
+          >
+          <button id="limpiarBusqueda" class="buscador__limpiar" type="button" aria-label="Limpiar búsqueda">
+            &times;
+          </button>
+        </div>
+        <div class="selector-idioma" aria-label="Cambiar idioma">
+          <button id="botonEspanol" class="boton-idioma boton-idioma--activo" type="button" data-idioma="es">
+            ES
+          </button>
+          <button id="botonIngles" class="boton-idioma" type="button" data-idioma="en">
+            EN
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section id="spinnerCarga" class="spinner-contenedor" aria-label="Cargando peliculas">
+      <div class="spinner" aria-hidden="true"></div>
+      <p id="spinnerTexto">Cargando películas desde el servidor simulado...</p>
+    </section>
+
+    <section
+      id="galeriaPeliculas"
+      class="galeria galeria--oculta"
+      aria-label="Galeria de peliculas"
+    ></section>
+
+    <section id="seccionFavoritos" class="seccion-favoritos" aria-label="Peliculas favoritas">
+      <div class="seccion-favoritos__encabezado">
+        <p id="favoritosSeccionEtiqueta" class="presentacion__etiqueta">Favoritas</p>
+        <h2 id="favoritosTitulo">Películas favoritas</h2>
+      </div>
+      <section
+        id="galeriaFavoritos"
+        class="galeria"
+        aria-label="Galeria de peliculas favoritas"
+      ></section>
+    </section>
+  </main>
+
+  <section id="modalDetalles" class="modal" aria-hidden="true" aria-labelledby="modalTitulo" role="dialog">
+    <div class="modal__capa" data-cerrar-modal></div>
+    <article class="modal__contenido">
+      <button id="cerrarModal" class="modal__cerrar" type="button" aria-label="Cerrar detalles">
+        &times;
+      </button>
+      <div id="modalCuerpo" class="modal__cuerpo"></div>
+    </article>
+  </section>
+
+  <script src="js/app.js" defer></script>
+</body>
+</html>

@@ -6,6 +6,8 @@ export function crearRenderizador({
   obtenerEstado,
   obtenerTextosInterfaz
 }) {
+  let elementoConFocoPrevio = null;
+
   function crearElemento(etiqueta, clases, texto) {
     const elemento = document.createElement(etiqueta);
 
@@ -133,6 +135,7 @@ export function crearRenderizador({
     const textos = obtenerTextosInterfaz();
     const estado = obtenerEstado();
     const textosPelicula = obtenerTextosPelicula(pelicula, estado.idiomaActual);
+    elementoConFocoPrevio = document.activeElement;
     estado.peliculaModalActiva = pelicula;
     refs.modalCuerpo.textContent = "";
 
@@ -181,8 +184,16 @@ export function crearRenderizador({
   function cerrarModal() {
     const estado = obtenerEstado();
     estado.peliculaModalActiva = null;
+
+    if (elementoConFocoPrevio && typeof elementoConFocoPrevio.focus === "function") {
+      elementoConFocoPrevio.focus();
+    } else {
+      refs.buscadorPeliculas.focus();
+    }
+
     refs.modalDetalles.classList.remove("modal--abierto");
     refs.modalDetalles.setAttribute("aria-hidden", "true");
+    elementoConFocoPrevio = null;
   }
 
   function actualizarContadorVisual() {

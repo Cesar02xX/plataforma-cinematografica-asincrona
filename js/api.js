@@ -55,7 +55,7 @@ export async function cargarServiciosIniciales() {
   const [catalogo, resenas, anuncios] = resultados;
 
   if (resenas.status === "rejected") {
-    console.warn("Resenas no disponibles:", resenas.reason);
+    console.warn("Reseñas no disponibles:", resenas.reason);
   }
 
   if (anuncios.status === "rejected") {

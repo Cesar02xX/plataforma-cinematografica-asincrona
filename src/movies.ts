@@ -1,15 +1,23 @@
-export function normalizarTexto(texto) {
+import type { Idioma } from "./entities/language.js";
+import type { Pelicula } from "./entities/movie.entity.js";
+import type { TextosPelicula } from "./entities/movie-text.js";
+
+export function normalizarTexto(texto: string): string {
   return String(texto)
     .toLowerCase()
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "");
 }
 
-export function obtenerTextosPelicula(pelicula, idiomaActual) {
+export function obtenerTextosPelicula(pelicula: Pelicula, idiomaActual: Idioma): TextosPelicula {
   return pelicula.textos[idiomaActual];
 }
 
-export function crearContadorFavoritos() {
+export function crearContadorFavoritos(): {
+  incrementar: () => number;
+  disminuir: () => number;
+  obtenerCantidad: () => number;
+} {
   let cantidad = 0;
 
   return {
@@ -27,7 +35,11 @@ export function crearContadorFavoritos() {
   };
 }
 
-export function filtrarPeliculasPorTexto(peliculas, terminoBusqueda, idiomaActual) {
+export function filtrarPeliculasPorTexto(
+  peliculas: Pelicula[],
+  terminoBusqueda: string,
+  idiomaActual: Idioma
+): Pelicula[] {
   const busquedaNormalizada = normalizarTexto(terminoBusqueda.trim());
 
   if (!busquedaNormalizada) {
@@ -47,22 +59,32 @@ export function filtrarPeliculasPorTexto(peliculas, terminoBusqueda, idiomaActua
   });
 }
 
-export function obtenerPeliculasFavoritas(peliculas, favoritos) {
+export function obtenerPeliculasFavoritas(
+  peliculas: Pelicula[],
+  favoritos: Set<number>
+): Pelicula[] {
   return peliculas.filter((pelicula) => favoritos.has(pelicula.id));
 }
 
-export function buscarPeliculaPorId(peliculas, id) {
+export function buscarPeliculaPorId(
+  peliculas: Pelicula[],
+  id: string | number | null | undefined
+): Pelicula | undefined {
   return peliculas.find((pelicula) => pelicula.id === Number(id));
 }
 
-export function obtenerGeneroReconocido(peliculas, terminoBusqueda, idiomaActual) {
+export function obtenerGeneroReconocido(
+  peliculas: Pelicula[],
+  terminoBusqueda: string,
+  idiomaActual: Idioma
+): string | null {
   const busquedaNormalizada = normalizarTexto(terminoBusqueda.trim());
 
   if (!busquedaNormalizada) {
     return null;
   }
 
-  const generos = new Set();
+  const generos = new Set<string>();
 
   peliculas.forEach((pelicula) => {
     generos.add(obtenerTextosPelicula(pelicula, idiomaActual).genero);
@@ -76,3 +98,5 @@ export function obtenerGeneroReconocido(peliculas, terminoBusqueda, idiomaActual
 
   return null;
 }
+
+

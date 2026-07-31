@@ -1,22 +1,21 @@
-import { normalizarTexto, obtenerTextosPelicula } from "./movies.js";
+import type { Pelicula } from "./entities/movie.entity.js";
+import { normalizarTexto } from "./movies.js";
 
-export function crearFiltroPeliculas(peliculas) {
-  // La clausura mantiene este objeto privado y evita exponer el cache al exterior.
-  const cache = Object.create(null);
+export function crearFiltroPeliculas(peliculas: Pelicula[]) {
+  const cache: Record<string, Pelicula[]> = Object.create(null);
 
   return {
-    async filtrar(genero) {
+    async filtrar(genero: string): Promise<Pelicula[]> {
       const clave = normalizarTexto(genero.trim());
 
       if (cache[clave]) {
-        console.log("Datos obtenidos desde caché");
+        console.log("Datos obtenidos desde cache");
         return cache[clave];
       }
 
       console.log("Consultando servidor...");
 
-      // La promesa simulada representa la consulta asincrona que solo ocurre la primera vez.
-      const resultado = await new Promise((resolve) => {
+      const resultado = await new Promise<Pelicula[]>((resolve) => {
         setTimeout(() => {
           const peliculasFiltradas = peliculas.filter((pelicula) => {
             const generosDisponibles = Object.values(pelicula.textos).map((textos) =>
@@ -35,3 +34,6 @@ export function crearFiltroPeliculas(peliculas) {
     }
   };
 }
+
+
+

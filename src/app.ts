@@ -1,5 +1,5 @@
-﻿import { peliculas, textosInterfaz } from "./data.js";
-import { cargarServiciosIniciales } from "./api.js";
+import { peliculas, textosInterfaz } from "./data.js";
+import { cargarServiciosIniciales } from "./services/movie.services.js";
 import { crearFiltroPeliculas } from "./cache.js";
 import {
   buscarPeliculaPorId,
@@ -8,40 +8,53 @@ import {
   obtenerGeneroReconocido
 } from "./movies.js";
 import { crearRenderizador } from "./renderer.js";
+import type { EstadoAplicacion } from "./entities/app-state.js";
+import type { ReferenciasDom } from "./entities/dom-refs.js";
+import type { Idioma } from "./entities/language.js";
+
+function obtenerElemento<T extends Element>(selector: string): T {
+  const elemento = document.querySelector<T>(selector);
+
+  if (!elemento) {
+    throw new Error(`No se encontro el elemento requerido: ${selector}`);
+  }
+
+  return elemento;
+}
 
 document.addEventListener("DOMContentLoaded", () => {
-  const refs = {
-    galeriaPeliculas: document.querySelector("#galeriaPeliculas"),
-    galeriaFavoritos: document.querySelector("#galeriaFavoritos"),
-    spinnerCarga: document.querySelector("#spinnerCarga"),
-    spinnerTexto: document.querySelector("#spinnerTexto"),
-    mensajeEstado: document.querySelector("#mensajeEstado"),
-    totalFavoritos: document.querySelector("#totalFavoritos"),
-    favoritosTexto: document.querySelector("#favoritosTexto"),
-    favoritosLabel: document.querySelector("#favoritosLabel"),
-    botonVerFavoritos: document.querySelector("#botonVerFavoritos"),
-    seccionFavoritos: document.querySelector("#seccionFavoritos"),
-    favoritosSeccionEtiqueta: document.querySelector("#favoritosSeccionEtiqueta"),
-    favoritosTitulo: document.querySelector("#favoritosTitulo"),
-    modalDetalles: document.querySelector("#modalDetalles"),
-    modalCuerpo: document.querySelector("#modalCuerpo"),
-    cerrarModalBoton: document.querySelector("#cerrarModal"),
-    tituloPrincipal: document.querySelector("#tituloPrincipal"),
-    buscadorPeliculas: document.querySelector("#buscadorPeliculas"),
-    buscadorLabel: document.querySelector("#buscadorLabel"),
-    limpiarBusqueda: document.querySelector("#limpiarBusqueda"),
-    controles: document.querySelector(".controles"),
-    selectorIdioma: document.querySelector(".selector-idioma"),
-    botonesIdioma: document.querySelectorAll("[data-idioma]")
+  const refs: ReferenciasDom = {
+    galeriaPeliculas: obtenerElemento<HTMLElement>("#galeriaPeliculas"),
+    galeriaFavoritos: obtenerElemento<HTMLElement>("#galeriaFavoritos"),
+    spinnerCarga: obtenerElemento<HTMLElement>("#spinnerCarga"),
+    spinnerTexto: obtenerElemento<HTMLElement>("#spinnerTexto"),
+    mensajeEstado: obtenerElemento<HTMLElement>("#mensajeEstado"),
+    totalFavoritos: obtenerElemento<HTMLElement>("#totalFavoritos"),
+    favoritosTexto: obtenerElemento<HTMLElement>("#favoritosTexto"),
+    favoritosLabel: obtenerElemento<HTMLElement>("#favoritosLabel"),
+    botonVerFavoritos: obtenerElemento<HTMLAnchorElement>("#botonVerFavoritos"),
+    seccionFavoritos: obtenerElemento<HTMLElement>("#seccionFavoritos"),
+    favoritosSeccionEtiqueta: obtenerElemento<HTMLElement>("#favoritosSeccionEtiqueta"),
+    favoritosTitulo: obtenerElemento<HTMLElement>("#favoritosTitulo"),
+    modalDetalles: obtenerElemento<HTMLElement>("#modalDetalles"),
+    modalCuerpo: obtenerElemento<HTMLElement>("#modalCuerpo"),
+    cerrarModalBoton: obtenerElemento<HTMLButtonElement>("#cerrarModal"),
+    tituloPrincipal: obtenerElemento<HTMLElement>("#tituloPrincipal"),
+    buscadorPeliculas: obtenerElemento<HTMLInputElement>("#buscadorPeliculas"),
+    buscadorLabel: obtenerElemento<HTMLElement>("#buscadorLabel"),
+    limpiarBusqueda: obtenerElemento<HTMLButtonElement>("#limpiarBusqueda"),
+    controles: obtenerElemento<HTMLElement>(".controles"),
+    selectorIdioma: obtenerElemento<HTMLElement>(".selector-idioma"),
+    botonesIdioma: document.querySelectorAll<HTMLButtonElement>("[data-idioma]")
   };
 
-  const estado = {
+  const estado: EstadoAplicacion = {
     peliculasCargadas: [],
     peliculasVisibles: [],
     idiomaActual: "es",
     terminoBusqueda: "",
     peliculaModalActiva: null,
-    favoritos: new Set(),
+    favoritos: new Set<number>(),
     contadorFavoritos: crearContadorFavoritos(),
     cargando: true,
     resenas: [],
@@ -52,13 +65,13 @@ document.addEventListener("DOMContentLoaded", () => {
     document,
     refs,
     obtenerEstado: () => estado,
-    obtenerTextosInterfaz: () => textosInterfaz[estado.idiomaActual]
+    obtenerTextosInterfaz: () => textosInterfaz[estado.idiomaActual as Idioma]
   });
 
   const filtroPorGenero = crearFiltroPeliculas(peliculas);
   let solicitudBusqueda = 0;
 
-  function actualizarPeliculasVisiblesConTexto() {
+  function actualizarPeliculasVisiblesConTexto(): void {
     estado.peliculasVisibles = filtrarPeliculasPorTexto(
       estado.peliculasCargadas,
       estado.terminoBusqueda,
@@ -67,7 +80,7 @@ document.addEventListener("DOMContentLoaded", () => {
     renderizador.actualizarInterfaz();
   }
 
-  async function actualizarPeliculasVisibles() {
+  async function actualizarPeliculasVisibles(): Promise<void> {
     const termino = estado.terminoBusqueda.trim();
     const generoReconocido = obtenerGeneroReconocido(
       estado.peliculasCargadas,
@@ -99,8 +112,8 @@ document.addEventListener("DOMContentLoaded", () => {
     actualizarPeliculasVisiblesConTexto();
   }
 
-  function alternarFavorito(pelicula, boton) {
-    const textos = textosInterfaz[estado.idiomaActual];
+  function alternarFavorito(pelicula: (typeof estado.peliculasCargadas)[number], boton: HTMLButtonElement): void {
+    const textos = textosInterfaz[estado.idiomaActual as Idioma];
     const textosPelicula = pelicula.textos[estado.idiomaActual];
 
     if (estado.favoritos.has(pelicula.id)) {
@@ -123,9 +136,15 @@ document.addEventListener("DOMContentLoaded", () => {
     renderizador.actualizarInterfaz();
   }
 
-  function manejarClickGaleria(evento) {
-    const botonAccion = evento.target.closest("[data-accion]");
-    const tarjeta = evento.target.closest(".tarjeta");
+  function manejarClickGaleria(evento: MouseEvent): void {
+    const target = evento.target;
+
+    if (!(target instanceof Element)) {
+      return;
+    }
+
+    const botonAccion = target.closest<HTMLElement>("[data-accion]");
+    const tarjeta = target.closest<HTMLElement>(".tarjeta");
 
     if (!tarjeta) {
       return;
@@ -137,7 +156,7 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
 
-    if (botonAccion?.dataset.accion === "favorito") {
+    if (botonAccion?.dataset.accion === "favorito" && botonAccion instanceof HTMLButtonElement) {
       alternarFavorito(pelicula, botonAccion);
       return;
     }
@@ -145,21 +164,23 @@ document.addEventListener("DOMContentLoaded", () => {
     renderizador.mostrarDetalles(pelicula);
   }
 
-  function manejarTecladoGaleria(evento) {
+  function manejarTecladoGaleria(evento: KeyboardEvent): void {
     if (evento.key !== "Enter" && evento.key !== " ") {
       return;
     }
 
-    if (!evento.target.classList.contains("tarjeta")) {
+    const target = evento.target;
+
+    if (!(target instanceof HTMLElement) || !target.classList.contains("tarjeta")) {
       return;
     }
 
     evento.preventDefault();
-    const pelicula = buscarPeliculaPorId(estado.peliculasCargadas, evento.target.dataset.id);
+    const pelicula = buscarPeliculaPorId(estado.peliculasCargadas, target.dataset.id);
     renderizador.mostrarDetalles(pelicula);
   }
 
-  async function iniciarAplicacion() {
+  async function iniciarAplicacion(): Promise<void> {
     let huboError = false;
 
     try {
@@ -176,7 +197,7 @@ document.addEventListener("DOMContentLoaded", () => {
       await actualizarPeliculasVisibles();
       renderizador.actualizarContadorVisual();
       renderizador.actualizarInterfaz();
-    } catch (error) {
+    } catch (error: unknown) {
       huboError = true;
       console.error("No se pudo cargar la galeria de peliculas:", error);
       estado.cargando = false;
@@ -191,8 +212,14 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-  refs.buscadorPeliculas.addEventListener("input", (evento) => {
-    estado.terminoBusqueda = evento.target.value;
+  refs.buscadorPeliculas.addEventListener("input", (evento: Event) => {
+    const target = evento.target;
+
+    if (!(target instanceof HTMLInputElement)) {
+      return;
+    }
+
+    estado.terminoBusqueda = target.value;
     void actualizarPeliculasVisibles();
   });
 
@@ -205,7 +232,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
   refs.botonesIdioma.forEach((boton) => {
     boton.addEventListener("click", () => {
-      estado.idiomaActual = boton.dataset.idioma;
+      const idioma = boton.dataset.idioma;
+
+      if (idioma !== "es" && idioma !== "en") {
+        return;
+      }
+
+      estado.idiomaActual = idioma;
       void actualizarPeliculasVisibles();
     });
   });
@@ -216,13 +249,19 @@ document.addEventListener("DOMContentLoaded", () => {
   refs.galeriaFavoritos.addEventListener("keydown", manejarTecladoGaleria);
   refs.cerrarModalBoton.addEventListener("click", renderizador.cerrarModal);
 
-  refs.modalDetalles.addEventListener("click", (evento) => {
-    if (evento.target.matches("[data-cerrar-modal]")) {
+  refs.modalDetalles.addEventListener("click", (evento: MouseEvent) => {
+    const target = evento.target;
+
+    if (!(target instanceof Element)) {
+      return;
+    }
+
+    if (target.matches("[data-cerrar-modal]")) {
       renderizador.cerrarModal();
     }
   });
 
-  document.addEventListener("keydown", (evento) => {
+  document.addEventListener("keydown", (evento: KeyboardEvent) => {
     if (evento.key === "Escape" && refs.modalDetalles.classList.contains("modal--abierto")) {
       renderizador.cerrarModal();
     }
@@ -231,3 +270,6 @@ document.addEventListener("DOMContentLoaded", () => {
   renderizador.actualizarInterfaz();
   void iniciarAplicacion();
 });
+
+
+

@@ -1,0 +1,1 @@
+{"version":3,"file":"cache.d.ts","sourceRoot":"","sources":["../src/cache.ts"],"names":[],"mappings":"AAAA,OAAO,KAAK,EAAE,QAAQ,EAAE,MAAM,4BAA4B,CAAC;AAG3D,wBAAgB,oBAAoB,CAAC,SAAS,EAAE,QAAQ,EAAE;IAIhD,OAAO,SAAS,MAAM,GAAG,OAAO,CAAC,QAAQ,EAAE,CAAC;EA4BrD"}

@@ -1,7 +1,11 @@
+import type { Idioma } from "./entities/language.js";
+import type { Pelicula } from "./entities/movie.entity.js";
+import type { TextosInterfaz } from "./entities/ui-texts.js";
+
 export const peliculas = [
   {
     id: 1,
-    poster: "img/interestelar.jpg",
+    poster: "assets/img/interestelar.jpg",
     anio: 2014,
     duracion: "2h 49min",
     textos: {
@@ -9,19 +13,21 @@ export const peliculas = [
         titulo: "Interestelar",
         genero: "Ciencia ficcion",
         director: "Christopher Nolan",
-        descripcion: "Un grupo de exploradores viaja a traves de un agujero de gusano para buscar un nuevo hogar para la humanidad."
+        descripcion:
+          "Un grupo de exploradores viaja a traves de un agujero de gusano para buscar un nuevo hogar para la humanidad."
       },
       en: {
         titulo: "Interstellar",
         genero: "Science fiction",
         director: "Christopher Nolan",
-        descripcion: "A group of explorers travels through a wormhole to search for a new home for humanity."
+        descripcion:
+          "A group of explorers travels through a wormhole to search for a new home for humanity."
       }
     }
   },
   {
     id: 2,
-    poster: "img/inception.jpg",
+    poster: "assets/img/inception.jpg",
     anio: 2010,
     duracion: "2h 28min",
     textos: {
@@ -29,19 +35,21 @@ export const peliculas = [
         titulo: "Inception",
         genero: "Suspenso",
         director: "Christopher Nolan",
-        descripcion: "Un ladron experto en entrar a los suenos recibe la mision de implantar una idea en la mente de un empresario."
+        descripcion:
+          "Un ladron experto en entrar a los suenos recibe la mision de implantar una idea en la mente de un empresario."
       },
       en: {
         titulo: "Inception",
         genero: "Thriller",
         director: "Christopher Nolan",
-        descripcion: "A thief skilled at entering dreams is given the mission of planting an idea in a businessman's mind."
+        descripcion:
+          "A thief skilled at entering dreams is given the mission of planting an idea in a businessman's mind."
       }
     }
   },
   {
     id: 3,
-    poster: "img/avatar.jpg",
+    poster: "assets/img/avatar.jpg",
     anio: 2009,
     duracion: "2h 42min",
     textos: {
@@ -49,19 +57,21 @@ export const peliculas = [
         titulo: "Avatar",
         genero: "Aventura",
         director: "James Cameron",
-        descripcion: "En Pandora, un exmarine descubre una civilizacion extraordinaria y debe decidir de que lado estara."
+        descripcion:
+          "En Pandora, un exmarine descubre una civilizacion extraordinaria y debe decidir de que lado estara."
       },
       en: {
         titulo: "Avatar",
         genero: "Adventure",
         director: "James Cameron",
-        descripcion: "On Pandora, a former marine discovers an extraordinary civilization and must decide which side he will stand with."
+        descripcion:
+          "On Pandora, a former marine discovers an extraordinary civilization and must decide which side he will stand with."
       }
     }
   },
   {
     id: 4,
-    poster: "img/gladiador.jpg",
+    poster: "assets/img/gladiador.jpg",
     anio: 2000,
     duracion: "2h 35min",
     textos: {
@@ -69,19 +79,21 @@ export const peliculas = [
         titulo: "Gladiador",
         genero: "Drama historico",
         director: "Ridley Scott",
-        descripcion: "Un general romano traicionado busca justicia en la arena como gladiador mientras desafia al nuevo emperador."
+        descripcion:
+          "Un general romano traicionado busca justicia en la arena como gladiador mientras desafia al nuevo emperador."
       },
       en: {
         titulo: "Gladiator",
         genero: "Historical drama",
         director: "Ridley Scott",
-        descripcion: "A betrayed Roman general seeks justice in the arena as a gladiator while challenging the new emperor."
+        descripcion:
+          "A betrayed Roman general seeks justice in the arena as a gladiator while challenging the new emperor."
       }
     }
   },
   {
     id: 5,
-    poster: "img/matrix.jpg",
+    poster: "assets/img/matrix.jpg",
     anio: 1999,
     duracion: "2h 16min",
     textos: {
@@ -89,19 +101,21 @@ export const peliculas = [
         titulo: "Matrix",
         genero: "Ciencia ficcion",
         director: "Lana Wachowski y Lilly Wachowski",
-        descripcion: "Un programador descubre que la realidad es una simulacion y se une a una rebelion contra las maquinas."
+        descripcion:
+          "Un programador descubre que la realidad es una simulacion y se une a una rebelion contra las maquinas."
       },
       en: {
         titulo: "The Matrix",
         genero: "Science fiction",
         director: "Lana Wachowski and Lilly Wachowski",
-        descripcion: "A programmer discovers that reality is a simulation and joins a rebellion against the machines."
+        descripcion:
+          "A programmer discovers that reality is a simulation and joins a rebellion against the machines."
       }
     }
   },
   {
     id: 6,
-    poster: "img/batman.jpg",
+    poster: "assets/img/batman.jpg",
     anio: 2008,
     duracion: "2h 32min",
     textos: {
@@ -109,17 +123,19 @@ export const peliculas = [
         titulo: "Batman: El caballero de la noche",
         genero: "Accion",
         director: "Christopher Nolan",
-        descripcion: "Batman enfrenta al Joker, un criminal que pone a prueba los limites morales de Gotham y de sus heroes."
+        descripcion:
+          "Batman enfrenta al Joker, un criminal que pone a prueba los limites morales de Gotham y de sus heroes."
       },
       en: {
         titulo: "Batman: The Dark Knight",
         genero: "Action",
         director: "Christopher Nolan",
-        descripcion: "Batman faces the Joker, a criminal who tests the moral limits of Gotham and its heroes."
+        descripcion:
+          "Batman faces the Joker, a criminal who tests the moral limits of Gotham and its heroes."
       }
     }
   }
-];
+] satisfies Pelicula[];
 
 export const textosInterfaz = {
   es: {
@@ -143,18 +159,18 @@ export const textosInterfaz = {
     idiomaAria: "Cambiar idioma",
     preparando: "Preparando catalogo...",
     solicitando: "Solicitando peliculas...",
-    disponibles: (cantidad) => `${cantidad} peliculas disponibles`,
-    resultados: (cantidad) => `${cantidad} peliculas encontradas`,
+    disponibles: (cantidad: number) => `${cantidad} peliculas disponibles`,
+    resultados: (cantidad: number) => `${cantidad} peliculas encontradas`,
     sinResultados: "No se encontraron peliculas con esa busqueda.",
     sinFavoritas: "Todavia no marcaste peliculas favoritas.",
     sinFavoritasBusqueda: "No hay favoritas que coincidan con esa busqueda.",
     errorCarga: "Ocurrio un error al cargar las peliculas. Intenta nuevamente.",
     errorEstado: "Error al cargar la galeria",
     verDetalles: "Ver detalles",
-    posterDe: (titulo) => `Poster de ${titulo}`,
-    posterNoDisponible: (titulo) => `Poster no disponible: ${titulo}`,
-    marcarFavorita: (titulo) => `Marcar ${titulo} como favorita`,
-    quitarFavorita: (titulo) => `Quitar ${titulo} de favoritas`,
+    posterDe: (titulo: string) => `Poster de ${titulo}`,
+    posterNoDisponible: (titulo: string) => `Poster no disponible: ${titulo}`,
+    marcarFavorita: (titulo: string) => `Marcar ${titulo} como favorita`,
+    quitarFavorita: (titulo: string) => `Quitar ${titulo} de favoritas`,
     cerrarDetalles: "Cerrar detalles",
     resumen: "Resumen",
     anio: "Año",
@@ -183,18 +199,18 @@ export const textosInterfaz = {
     idiomaAria: "Change language",
     preparando: "Preparing catalog...",
     solicitando: "Requesting movies...",
-    disponibles: (cantidad) => `${cantidad} movies available`,
-    resultados: (cantidad) => `${cantidad} movies found`,
+    disponibles: (cantidad: number) => `${cantidad} movies available`,
+    resultados: (cantidad: number) => `${cantidad} movies found`,
     sinResultados: "No movies matched that search.",
     sinFavoritas: "You have not marked any favorite movies yet.",
     sinFavoritasBusqueda: "No favorites matched that search.",
     errorCarga: "An error occurred while loading the movies. Please try again.",
     errorEstado: "Gallery loading error",
     verDetalles: "View details",
-    posterDe: (titulo) => `Poster for ${titulo}`,
-    posterNoDisponible: (titulo) => `Poster unavailable: ${titulo}`,
-    marcarFavorita: (titulo) => `Mark ${titulo} as favorite`,
-    quitarFavorita: (titulo) => `Remove ${titulo} from favorites`,
+    posterDe: (titulo: string) => `Poster for ${titulo}`,
+    posterNoDisponible: (titulo: string) => `Poster unavailable: ${titulo}`,
+    marcarFavorita: (titulo: string) => `Mark ${titulo} as favorite`,
+    quitarFavorita: (titulo: string) => `Remove ${titulo} from favorites`,
     cerrarDetalles: "Close details",
     resumen: "Summary",
     anio: "Year",
@@ -202,4 +218,9 @@ export const textosInterfaz = {
     director: "Director",
     duracion: "Duration"
   }
-};
+} satisfies Record<Idioma, TextosInterfaz>;
+
+
+
+
+

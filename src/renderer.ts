@@ -1,14 +1,29 @@
-﻿import { normalizarTexto, obtenerPeliculasFavoritas, obtenerTextosPelicula } from "./movies.js";
+import type { EstadoAplicacion } from "./entities/app-state.js";
+import type { Pelicula } from "./entities/movie.entity.js";
+import type { ReferenciasDom } from "./entities/dom-refs.js";
+import type { TextosInterfaz } from "./entities/ui-texts.js";
+import { normalizarTexto, obtenerPeliculasFavoritas, obtenerTextosPelicula } from "./movies.js";
+
+interface CrearRenderizadorArgs {
+  document: Document;
+  refs: ReferenciasDom;
+  obtenerEstado: () => EstadoAplicacion;
+  obtenerTextosInterfaz: () => TextosInterfaz;
+}
 
 export function crearRenderizador({
   document,
   refs,
   obtenerEstado,
   obtenerTextosInterfaz
-}) {
-  let elementoConFocoPrevio = null;
+}: CrearRenderizadorArgs) {
+  let elementoConFocoPrevio: Element | null = null;
 
-  function crearElemento(etiqueta, clases, texto) {
+  function crearElemento<K extends keyof HTMLElementTagNameMap>(
+    etiqueta: K,
+    clases?: string[],
+    texto?: string
+  ): HTMLElementTagNameMap[K] {
     const elemento = document.createElement(etiqueta);
 
     if (clases) {
@@ -22,25 +37,38 @@ export function crearRenderizador({
     return elemento;
   }
 
-  function crearPoster(pelicula, claseImagen, claseRespaldo) {
+  function crearPoster(
+    pelicula: Pelicula,
+    claseImagen: string,
+    claseRespaldo: string
+  ): HTMLImageElement {
     const textos = obtenerTextosInterfaz();
     const estado = obtenerEstado();
     const textosPelicula = obtenerTextosPelicula(pelicula, estado.idiomaActual);
     const imagen = document.createElement("img");
+
     imagen.classList.add(claseImagen);
     imagen.src = pelicula.poster;
     imagen.alt = textos.posterDe(textosPelicula.titulo);
     imagen.loading = "lazy";
 
-    imagen.addEventListener("error", () => {
-      const respaldo = crearElemento("div", [claseRespaldo], textos.posterNoDisponible(textosPelicula.titulo));
-      imagen.replaceWith(respaldo);
-    }, { once: true });
+    imagen.addEventListener(
+      "error",
+      () => {
+        const respaldo = crearElemento(
+          "div",
+          [claseRespaldo],
+          textos.posterNoDisponible(textosPelicula.titulo)
+        );
+        imagen.replaceWith(respaldo);
+      },
+      { once: true }
+    );
 
     return imagen;
   }
 
-  function crearTarjetaPelicula(pelicula) {
+  function crearTarjetaPelicula(pelicula: Pelicula): HTMLElement {
     const textos = obtenerTextosInterfaz();
     const estado = obtenerEstado();
     const textosPelicula = obtenerTextosPelicula(pelicula, estado.idiomaActual);
@@ -82,13 +110,17 @@ export function crearRenderizador({
     return tarjeta;
   }
 
-  function renderizarPeliculas(listaPeliculas, contenedor = refs.galeriaPeliculas, mensajeVacio) {
+  function renderizarPeliculas(
+    listaPeliculas: Pelicula[],
+    contenedor: HTMLElement = refs.galeriaPeliculas,
+    mensajeVacio?: string
+  ): void {
     const textos = obtenerTextosInterfaz();
     const fragmento = document.createDocumentFragment();
     contenedor.textContent = "";
 
     if (listaPeliculas.length === 0) {
-      contenedor.append(crearElemento("p", ["mensaje-vacio"], mensajeVacio || textos.sinResultados));
+      contenedor.append(crearElemento("p", ["mensaje-vacio"], mensajeVacio ?? textos.sinResultados));
       return;
     }
 
@@ -99,35 +131,44 @@ export function crearRenderizador({
     contenedor.append(fragmento);
   }
 
-  function renderizarFavoritos() {
+  function renderizarFavoritos(): void {
     const textos = obtenerTextosInterfaz();
     const estado = obtenerEstado();
-    const mensajeVacio = estado.terminoBusqueda.trim() ? textos.sinFavoritasBusqueda : textos.sinFavoritas;
-    const peliculasFavoritas = obtenerPeliculasFavoritas(estado.peliculasCargadas, estado.favoritos).filter((pelicula) => {
-      if (!estado.terminoBusqueda.trim()) {
+    const terminoBusqueda = estado.terminoBusqueda.trim();
+    const mensajeVacio = terminoBusqueda ? textos.sinFavoritasBusqueda : textos.sinFavoritas;
+    const peliculasFavoritas = obtenerPeliculasFavoritas(
+      estado.peliculasCargadas,
+      estado.favoritos
+    ).filter((pelicula) => {
+      if (!terminoBusqueda) {
         return true;
       }
 
       const textosPelicula = obtenerTextosPelicula(pelicula, estado.idiomaActual);
-      const busquedaNormalizada = normalizarTexto(estado.terminoBusqueda);
+      const busquedaNormalizada = normalizarTexto(terminoBusqueda);
 
       return [
         textosPelicula.titulo,
         textosPelicula.genero,
         textosPelicula.director,
         String(pelicula.anio)
-      ].join(" ").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").includes(busquedaNormalizada);
+      ]
+        .join(" ")
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .includes(busquedaNormalizada);
     });
 
     renderizarPeliculas(peliculasFavoritas, refs.galeriaFavoritos, mensajeVacio);
   }
 
-  function renderizarGalerias(listaPeliculas = obtenerEstado().peliculasVisibles) {
+  function renderizarGalerias(listaPeliculas: Pelicula[] = obtenerEstado().peliculasVisibles): void {
     renderizarPeliculas(listaPeliculas, refs.galeriaPeliculas);
     renderizarFavoritos();
   }
 
-  function mostrarDetalles(pelicula) {
+  function mostrarDetalles(pelicula?: Pelicula | null): void {
     if (!pelicula) {
       return;
     }
@@ -154,7 +195,7 @@ export function crearRenderizador({
     const descripcionTitulo = crearElemento("h3", [], textos.resumen);
     const descripcion = crearElemento("p", [], textosPelicula.descripcion);
     const ficha = crearElemento("dl", ["modal__ficha"]);
-    const datosFicha = [
+    const datosFicha: Array<[string, string]> = [
       [textos.anio, String(pelicula.anio)],
       [textos.genero, textosPelicula.genero],
       [textos.director, textosPelicula.director],
@@ -181,12 +222,12 @@ export function crearRenderizador({
     refs.cerrarModalBoton.focus();
   }
 
-  function cerrarModal() {
+  function cerrarModal(): void {
     const estado = obtenerEstado();
     estado.peliculaModalActiva = null;
 
-    if (elementoConFocoPrevio && typeof elementoConFocoPrevio.focus === "function") {
-      elementoConFocoPrevio.focus();
+    if (elementoConFocoPrevio && "focus" in elementoConFocoPrevio) {
+      (elementoConFocoPrevio as HTMLElement).focus();
     } else {
       refs.buscadorPeliculas.focus();
     }
@@ -196,12 +237,12 @@ export function crearRenderizador({
     elementoConFocoPrevio = null;
   }
 
-  function actualizarContadorVisual() {
+  function actualizarContadorVisual(): void {
     const estado = obtenerEstado();
     refs.totalFavoritos.textContent = String(estado.contadorFavoritos.obtenerCantidad());
   }
 
-  function actualizarEstadoResultados(cantidad) {
+  function actualizarEstadoResultados(cantidad: number): void {
     const textos = obtenerTextosInterfaz();
     const estado = obtenerEstado();
 
@@ -213,7 +254,7 @@ export function crearRenderizador({
     refs.mensajeEstado.textContent = textos.disponibles(cantidad);
   }
 
-  function actualizarInterfaz() {
+  function actualizarInterfaz(): void {
     const textos = obtenerTextosInterfaz();
     const estado = obtenerEstado();
     const peliculasFiltradas = estado.peliculasVisibles;
@@ -262,12 +303,12 @@ export function crearRenderizador({
     refs.mensajeEstado.textContent = textos.preparando;
   }
 
-  function mostrarErrorCarga(textoError) {
+  function mostrarErrorCarga(textoError: string): void {
     refs.galeriaPeliculas.textContent = "";
     refs.galeriaPeliculas.append(crearElemento("p", ["mensaje-error"], textoError));
   }
 
-  function mostrarSpinner(visible) {
+  function mostrarSpinner(visible: boolean): void {
     refs.spinnerCarga.classList.toggle("oculto", !visible);
     refs.galeriaPeliculas.classList.toggle("galeria--oculta", visible);
     obtenerEstado().cargando = visible;
@@ -287,3 +328,6 @@ export function crearRenderizador({
     mostrarSpinner
   };
 }
+
+
+

@@ -1,6 +1,10 @@
-import { peliculas } from "./data.js";
+import { peliculas } from "../data.js";
+import type { Pelicula } from "../entities/movie.entity.js";
+import type { ServiciosIniciales } from "../entities/initial-services.js";
+import type { ResenaDto, ServiciosInicialesDto } from "../dtos/service.dto.js";
+import { mapearServiciosIniciales } from "../mappers/service.mapper.js";
 
-const resenasSimuladas = [
+const resenasSimuladas: ResenaDto[] = [
   {
     peliculaId: 1,
     autor: "Ana",
@@ -13,15 +17,18 @@ const resenasSimuladas = [
   }
 ];
 
-const anunciosSimulados = [
+const anunciosSimulados: string[] = [
   "Estreno exclusivo este fin de semana.",
   "Maraton de ciencia ficcion en pantalla grande."
 ];
 
-function simularServicio(nombre, datos, { puedeFallar = false, demora = 550 } = {}) {
+function simularServicio<T>(
+  nombre: string,
+  datos: T,
+  { puedeFallar = false, demora = 550 }: { puedeFallar?: boolean; demora?: number } = {}
+): Promise<T> {
   return new Promise((resolve, reject) => {
     setTimeout(() => {
-      // Aqui se simula el error aleatorio de los servicios secundarios.
       if (puedeFallar && Math.random() < 0.5) {
         reject(new Error(`${nombre} no estuvo disponible`));
         return;
@@ -32,20 +39,19 @@ function simularServicio(nombre, datos, { puedeFallar = false, demora = 550 } = 
   });
 }
 
-export function obtenerCatalogoPeliculas() {
+export function obtenerCatalogoPeliculas(): Promise<Pelicula[]> {
   return simularServicio("Catalogo de peliculas", peliculas, { puedeFallar: false, demora: 450 });
 }
 
-export function obtenerResenas() {
+export function obtenerResenas(): Promise<ResenaDto[]> {
   return simularServicio("Resenas", resenasSimuladas, { puedeFallar: true, demora: 700 });
 }
 
-export function obtenerAnuncios() {
+export function obtenerAnuncios(): Promise<string[]> {
   return simularServicio("Anuncios", anunciosSimulados, { puedeFallar: true, demora: 650 });
 }
 
-export async function cargarServiciosIniciales() {
-  // Aqui se usa Promise.allSettled() para cargar catalogo, resenas y anuncios sin romper la UI.
+export async function cargarServiciosIniciales(): Promise<ServiciosIniciales> {
   const resultados = await Promise.allSettled([
     obtenerCatalogoPeliculas(),
     obtenerResenas(),
@@ -55,16 +61,21 @@ export async function cargarServiciosIniciales() {
   const [catalogo, resenas, anuncios] = resultados;
 
   if (resenas.status === "rejected") {
-    console.warn("Reseñas no disponibles:", resenas.reason);
+    console.warn("Resenas no disponibles:", resenas.reason);
   }
 
   if (anuncios.status === "rejected") {
     console.warn("Anuncios no disponibles:", anuncios.reason);
   }
 
-  return {
+  const dto: ServiciosInicialesDto = {
     peliculas: catalogo.status === "fulfilled" ? catalogo.value : [],
     resenas: resenas.status === "fulfilled" ? resenas.value : [],
     anuncios: anuncios.status === "fulfilled" ? anuncios.value : []
   };
+
+  return mapearServiciosIniciales(dto);
 }
+
+
+

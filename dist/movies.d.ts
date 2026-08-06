@@ -8,8 +8,8 @@ export declare function crearContadorFavoritos(): {
     disminuir: () => number;
     obtenerCantidad: () => number;
 };
-export declare function filtrarPeliculasPorTexto(peliculas: Pelicula[], terminoBusqueda: string, idiomaActual: Idioma): Pelicula[];
-export declare function obtenerPeliculasFavoritas(peliculas: Pelicula[], favoritos: Set<number>): Pelicula[];
-export declare function buscarPeliculaPorId(peliculas: Pelicula[], id: string | number | null | undefined): Pelicula | undefined;
-export declare function obtenerGeneroReconocido(peliculas: Pelicula[], terminoBusqueda: string, idiomaActual: Idioma): string | null;
+export declare function filtrarPeliculasPorTexto(peliculasLista: Pelicula[], terminoBusqueda: string, idiomaActual: Idioma): Pelicula[];
+export declare function obtenerPeliculasFavoritas(peliculasLista: Pelicula[], favoritos: Set<number>): Pelicula[];
+export declare function buscarPeliculaPorId(peliculasLista: Pelicula[], id: string | number | null | undefined): Pelicula | undefined;
+export declare function obtenerGeneroReconocido(peliculasLista: Pelicula[], terminoBusqueda: string, idiomaActual: Idioma): string | null;
 //# sourceMappingURL=movies.d.ts.map
